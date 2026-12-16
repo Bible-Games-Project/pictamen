@@ -74,3 +74,21 @@ the next sync; if a rule you are adding applies to every game, it belongs in
 bgp-admin at `templates/agent-docs/`, so ask before adding it.
 
 <!-- BGP-ADMIN:END -->
+
+# Pictamen — project notes
+
+Drawing-and-guessing party game with Bible phrases (mobile first, also web).
+
+- **Stack:** Vite + TypeScript, no UI framework. `bun run build` = `tsc && vite build` into `dist/`.
+  Screens are plain DOM built with the `h()` helper in `src/ui/dom.ts`; `show()` swaps the whole screen.
+- **`onLeave()` must be registered after `show()`**: `show()` runs the previous cleanups first, so a
+  cleanup registered before it fires immediately (this once killed the drawing pad's resize observer).
+- **Game logic** (`src/game/`) is pure and UI-free so the planned online mode can reuse it.
+  Drawings are vector strokes normalised to 0..1, small enough to send over the network.
+- **Content:** UI strings in `src/i18n/es.ts`, phrases in `src/data/phrases.es.ts` (each has a `tag`;
+  distractors are one same-tag phrase + one other-tag phrase).
+- **Modes:** only local "pass the phone" exists. Online multiplayer is not built yet (button disabled);
+  it needs a backend — not decided yet.
+- **Assets:** backgrounds in `public/img/` were generated with OpenAI `gpt-image-2` (gpt-image-1 no longer
+  exists). In this sandbox use `bun` for HTTP calls: Node's `fetch` ignores the egress proxy, and there is
+  no curl or python.
